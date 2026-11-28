@@ -69,13 +69,14 @@ class Deck {
 
   Deck._(this.cards);
 
-  /// [decks] standard 52-card decks, shuffled with [random].
-  factory Deck.shuffled({int decks = 1, Random? random}) => Deck._(standard(decks: decks)..shuffle(random ?? Random()));
+  /// [decks] standard 52-card decks, shuffled with [random] (a secure random by default).
+  factory Deck.shuffled({int decks = 1, Random? random}) =>
+      Deck._(standard(decks: decks)..shuffle(random ?? Random.secure()));
 
   /// A deck whose first draws are [top] (in that order), then the rest of a shuffled deck.
   /// Handy for tests and replays.
   factory Deck.stacked(List<PlayingCard> top, {int decks = 1, Random? random}) {
-    final rest = standard(decks: decks)..shuffle(random ?? Random());
+    final rest = standard(decks: decks)..shuffle(random ?? Random.secure());
     for (final c in top) {
       rest.remove(c);
     }

@@ -20,6 +20,22 @@ void main() {
     expect(t.seat('p').chips, 1150);
   });
 
+  test('3:2 on an odd bet rounds down', () {
+    final t = table('As 9c Kd 7h', bet: 25)..deal();
+    expect(t.results['p']!.returned, 62);
+    expect(t.seat('p').chips, 1037);
+  });
+
+  test('a new round cannot start while bets are on the table', () {
+    final t = table('10s 9c 7d 8h')..deal();
+    expect(t.phase, BlackjackRoundPhase.playerTurn);
+    expect(() => t.newRound(), throwsStateError);
+    expect(t.seat('p').chips + t.seat('p').totalBet, 1000);
+    t.stand('p');
+    t.newRound();
+    expect(t.phase, BlackjackRoundPhase.betting);
+  });
+
   test('a dealer natural ends the round before anyone plays; natural against natural pushes', () {
     final lose = table('9s Kc 7d Ah')..deal(); // ten up: no insurance, the dealer peeks
     expect(lose.phase, BlackjackRoundPhase.settled);

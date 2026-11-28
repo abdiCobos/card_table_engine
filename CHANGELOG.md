@@ -1,3 +1,14 @@
+## 0.1.3
+
+- `BlackjackTable.newRound` throws a `StateError` while a round is still being played (before,
+  the bets on the table were lost).
+- `TexasHoldemTable.addDeadMoney` between hands now goes to the next hand's pot (before,
+  `startHand` threw it away). Dead money is cleared when the pot is paid.
+- A natural blackjack on an odd bet is rounded down (a 25 bet returns 62, not 63).
+- Decks and tables shuffle with `Random.secure()` unless you pass your own `Random`.
+- `BotSituation.chipUnit` defaults to half the big blind, so bots size bets sensibly at small
+  blinds (before: always rounded to 10). The README bot example passes `bigBlind`.
+
 ## 0.1.2
 
 - `TexasHoldemTable.startHand` throws a `StateError` while a hand is still in progress

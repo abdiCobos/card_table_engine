@@ -95,7 +95,7 @@ class BlackjackTable {
   final bool stepByStep;
 
   BlackjackTable({required this.seats, this.rules = const BlackjackRules(), this.stepByStep = false, Random? random})
-    : _random = random ?? Random() {
+    : _random = random ?? Random.secure() {
     shoe = Deck.shuffled(decks: rules.decks, random: _random);
   }
 
@@ -362,7 +362,8 @@ class BlackjackTable {
     final dv = dealer.handValue;
     if (h.isBusted) return 0;
     if (dealerNatural) return h.isNatural ? h.betAmount : 0;
-    if (h.isBlackjack) return (h.betAmount * rules.blackjackReturn).round();
+    // Rounded down like a casino: a 25 bet returns 62, not 62.5.
+    if (h.isBlackjack) return (h.betAmount * rules.blackjackReturn).floor();
     if (h.isCharlie) return h.betAmount * 2;
     if (dv > 21 || h.handValue > dv) return h.betAmount * 2;
     if (h.handValue == dv) return h.betAmount;
@@ -421,8 +422,12 @@ class BlackjackTable {
     if (currentIndex > i) currentIndex--;
   }
 
-  /// Clears the hands for the next round of bets.
+  /// Clears the hands for the next round of bets. Throws a [StateError] while a round is
+  /// still being played (its bets are on the table).
   void newRound() {
+    if (phase != BlackjackRoundPhase.betting && phase != BlackjackRoundPhase.settled) {
+      throw StateError('The current round has not been settled');
+    }
     for (final s in seats) {
       s
         ..hands = []
