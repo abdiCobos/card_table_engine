@@ -73,7 +73,7 @@ class TexasHoldemTable {
   final Random _random;
 
   TexasHoldemTable({required this.seats, this.smallBlind = 10, this.bigBlind = 20, Random? random})
-    : _random = random ?? Random() {
+    : _random = random ?? Random.secure() {
     if (seats.map((s) => s.id).toSet().length != seats.length) {
       throw ArgumentError('Seat ids must be unique');
     }
@@ -95,6 +95,7 @@ class TexasHoldemTable {
   int raisesThisStreet = 0;
 
   /// Chips in the pot that belong to nobody (house bonus); they go to the main pot.
+  /// Added between hands, they wait for the next hand's pot.
   int deadMoney = 0;
 
   HandOutcome? outcome;
@@ -160,7 +161,6 @@ class TexasHoldemTable {
         ..acted = false;
     }
     outcome = null;
-    deadMoney = 0;
     currentBet = 0;
     raisesThisStreet = 0;
     street = Street.preFlop;
@@ -313,6 +313,7 @@ class TexasHoldemTable {
   void _winByFold(TexasSeat winner) {
     final amount = pot;
     winner.chips += amount;
+    deadMoney = 0;
     currentIndex = -1;
     outcome = HandOutcome(byFold: true, payouts: {winner.id: amount}, hands: const {}, winners: [winner.id]);
   }
@@ -333,6 +334,7 @@ class TexasHoldemTable {
     for (final e in payouts.entries) {
       seat(e.key).chips += e.value;
     }
+    deadMoney = 0;
     final best = hands.values.map((h) => h.power).fold(0, max);
     outcome = HandOutcome(
       byFold: false,

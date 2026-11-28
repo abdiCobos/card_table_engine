@@ -56,7 +56,7 @@ class BotSituation {
   final int bigBlind;
   final int opponents; // players still in the hand, excluding the bot
 
-  /// Bets are rounded to this (the smallest chip on the table).
+  /// Bets are rounded to this (the smallest chip on the table; half the big blind by default).
   final int chipUnit;
 
   const BotSituation({
@@ -67,8 +67,8 @@ class BotSituation {
     required this.chips,
     required this.opponents,
     this.bigBlind = 20,
-    this.chipUnit = 10,
-  });
+    int? chipUnit,
+  }) : chipUnit = chipUnit ?? (bigBlind < 2 ? 1 : bigBlind ~/ 2);
 }
 
 /// Poker decisions from hand equity (Monte Carlo against random hands),

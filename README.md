@@ -29,7 +29,8 @@ card game that plays these tables against bots and over the local network.
 | **Blackjack bot** | `BlackjackBotBrain`: multi-deck basic strategy (or a casual player on easy) |
 
 Every table is synchronous: you call an action and the table is updated. Timers,
-animations, networking and saving stay in your code.
+animations, networking and saving stay in your code. Cards are shuffled with `Random.secure()`
+unless you pass your own `Random` (handy for tests and replays).
 
 ## Install
 
@@ -79,8 +80,8 @@ and the hand goes to showdown.
 
 **Between hands** you can change `TexasSeat.chips` (rebuys) or `sittingOut` freely;
 `startHand()` moves the button and skips seats without chips. House rules can add chips that
-belong to nobody to the pot with `addDeadMoney` or replace a player's hole cards with
-`setHoleCards`.
+belong to nobody to the pot with `addDeadMoney` (during a hand, or between hands for the next
+one) or replace a player's hole cards with `setHoleCards`.
 
 ### Hands and side pots on their own
 
@@ -120,7 +121,7 @@ House rules live in `BlackjackRules`:
 |---|---|
 | `decks` | 6 |
 | `reshuffleBelow` | 20 (a fresh shoe below 20 cards) |
-| `blackjackReturn` | 2.5 (pays 3:2) |
+| `blackjackReturn` | 2.5 (pays 3:2, rounded down) |
 | `charlieCards` | 5 (5-card Charlie wins; 0 turns it off) |
 | `dealerHitsSoft17` | false (the dealer stands on every 17) |
 | `offerInsurance` | true (half the bet, pays 2:1) |
@@ -146,6 +147,7 @@ final decision = brain.decide(
     pot: table.pot,
     chips: seat.chips,
     opponents: table.seats.where((s) => s.inHand).length - 1,
+    bigBlind: table.bigBlind, // bet sizes scale with the blinds
   ),
   BotPersonality.shark, // rock, shark, maniac, calculator, fish
 );

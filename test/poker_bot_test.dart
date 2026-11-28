@@ -99,6 +99,29 @@ void main() {
       }
     });
 
+    test('bet sizes follow small blinds (1/2 table)', () {
+      const s = BotSituation(hole: [], board: [], toCall: 0, pot: 0, chips: 0, opponents: 1, bigBlind: 2);
+      expect(s.chipUnit, 1);
+      expect(const BotSituation(hole: [], board: [], toCall: 0, pot: 0, chips: 0, opponents: 1).chipUnit, 10);
+      for (var seed = 0; seed < 60; seed++) {
+        final dec = PokerBotBrain(difficulty: BotDifficulty.hard, random: Random(seed)).decide(
+          BotSituation(
+            hole: cards('As Ad'),
+            board: cards('Ac Kd 7s'),
+            toCall: 0,
+            pot: 6,
+            chips: 200,
+            opponents: 1,
+            bigBlind: 2,
+          ),
+          BotPersonality.shark,
+        );
+        if (dec.kind == BotActionKind.raise) {
+          expect(dec.raiseBy, inInclusiveRange(2, 8), reason: 'about the size of the pot');
+        }
+      }
+    });
+
     test('easy bots call more loosely than hard bots', () {
       final s = spot('9d 6c', board: 'Kh Qs 2c', toCall: 120, pot: 160, opp: 2);
       final easy = sample(s, BotPersonality.calculator, d: BotDifficulty.easy);

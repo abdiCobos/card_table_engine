@@ -162,6 +162,17 @@ void main() {
     expect(chips(t), 2000);
   });
 
+  test('dead money added between hands goes to the next pot and is paid once', () {
+    final t = table({'a': 1000, 'b': 1000})..addDeadMoney(50);
+    t.startHand();
+    expect(t.pot, 80);
+    t.fold(t.currentSeat!.id);
+    expect(t.seats.fold(0, (n, s) => n + s.chips), 2050);
+    expect(t.deadMoney, 0);
+    t.startHand();
+    expect(t.pot, 30, reason: 'the bonus was already paid');
+  });
+
   test('variants: dead money joins the main pot, hole cards can be swapped', () {
     final t = table({'a': 1000, 'b': 1000})..startHand(deck: dealing('2c Ah 3d Ad  Kc Ks 4h 9d Jc'));
     t.addDeadMoney(50);
